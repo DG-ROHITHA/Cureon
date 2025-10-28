@@ -1,0 +1,48 @@
+# Render.com deployment configuration for Advanced RAG System
+# Deploys the RAG system as a web service with Ollama integration
+
+services:
+  # Main RAG API Service
+  - type: web
+    name: advanced-rag-system
+    env: docker
+    region: oregon # Choose your preferred region
+    plan: standard # Upgrade for production workloads
+    
+    # Docker build configuration
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    
+    # Environment variables
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: API_HOST
+        value: "0.0.0.0"
+      - key: API_PORT
+        value: "8000"
+      - key: LLAMA_MODEL
+        value: "llama3"
+      - key: EMBEDDING_MODEL
+        value: "all-MiniLM-L6-v2"
+      - key: TOP_K
+        value: "5"
+      - key: LOG_LEVEL
+        value: "INFO"
+      - key: OLLAMA_HOST
+        value: "http://localhost:11434"
+    
+    # Health check endpoint
+    healthCheckPath: /health
+    
+    # Resource allocation (adjust based on your plan)
+    numInstances: 1
+    
+    # Auto-deploy configuration
+    autoDeploy: true
+    
+    # Disk storage for models and data
+    disk:
+      name: rag-data
+      mountPath: /app/data
+      sizeGB: 10
